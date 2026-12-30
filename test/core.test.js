@@ -1,0 +1,16 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { addTask, buckets, dueAlerts, parseICS, diffImport, todayIn } from "../src/core.js";
+test("dedupe + validation", () => { let r = addTask([], {title:"Calc hw", due:"2027-01-10"}); assert.equal(r.added,true);
+  assert.equal(addTask(r.tasks,{title:"calc hw",due:"2027-01-10"}).added,false);
+  assert.throws(()=>addTask([],{title:"",due:"2027-01-10"}),TypeError);
+  assert.throws(()=>addTask([],{title:"x",due:"tomorrow"}),TypeError); });
+test("buckets + no double alert", () => { let {tasks} = addTask([], {title:"A",due:"2027-01-09"});
+  tasks = addTask(tasks,{title:"B",due:"2027-01-10"}).tasks; tasks = addTask(tasks,{title:"C",due:"2027-01-12"}).tasks;
+  const b = buckets(tasks,"2027-01-10"); assert.equal(b.overdue.length,1); assert.equal(b.today.length,1); assert.equal(b.upcoming.length,1);
+  const a1 = dueAlerts(tasks,"2027-01-10"); assert.equal(a1.alert.length,2);
+  assert.equal(dueAlerts(a1.tasks,"2027-01-10").alert.length,0); });
+test("ics parse + moved/deleted detection", () => { const ics = "BEGIN:VEVENT\nUID:1\nSUMMARY:Quiz\nDTSTART:20270110T090000\nEND:VEVENT\nBEGIN:VEVENT\nUID:2\nSUMMARY:Lab\nDTSTART;VALUE=DATE:20270112\nEND:VEVENT";
+  const ev = parseICS(ics); assert.equal(ev.length,2); assert.equal(ev[0].due,"2027-01-10");
+  const next = [{uid:"1",title:"Quiz",due:"2027-01-11"}]; const d = diffImport(ev,next);
+  assert.equal(d.moved.length,1); assert.equal(d.deleted.length,1); });
+test("timezone today", () => { assert.equal(todayIn("Asia/Hong_Kong", new Date("2026-12-30T17:00:00Z")), "2026-12-31"); });
