@@ -1,0 +1,1 @@
+{"name":"daybook","version":"0.1.0","type":"module","description":"Local-first student deadline watcher: today, overdue, upcoming, no double alerts","bin":{"daybook":"src/cli.js"},"scripts":{"test":"node --test"},"license":"MIT"}
