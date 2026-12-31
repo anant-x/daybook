@@ -1,31 +1,33 @@
 # Daybook
 
-Local-first student deadline watcher. One question every morning: what's due, what's overdue, what do I start today?
+A local student deadline watcher. See overdue work, today's deadlines and the next ten upcoming tasks in one terminal view. Your data lives in a JSON file you control. No account or external services are required.
 
-Built by a first-year PolyU computing student who kept nearly missing deadlines. No account, no cloud, no chatbot. Your data is one JSON file you own.
+## Quick start
 
-## Use
-```bash
+Use Node.js 20 or later. There are no package dependencies.
+
+```sh
 node src/cli.js add "Calculus assignment" 2027-01-10
-node src/cli.js import timetable.ics   # detects added / moved / deleted events
-node src/cli.js                        # today + overdue + upcoming (Asia/Hong_Kong)
+node src/cli.js
 node src/cli.js done calculus
 node src/cli.js review
-DAYBOOK_TZ=Asia/Kolkata node src/cli.js
+npm test
 ```
 
-## Engineering choices
-- Pure core (`src/core.js`), zero dependencies, Node stdlib only
-- Dedupe on add and on ICS import; moved/deleted deadline detection
-- Never alerts twice for the same task on the same day
-- Timezone-correct "today" (HKT/IST travel doesn't shift deadlines)
-- Tests: `npm test` (dedupe, buckets, double-alert, ICS diff, timezone)
-- CI: GitHub Actions runs tests on every push/PR
+The default file is `daybook.json` in your current directory. Set `DAYBOOK_FILE` to use another path. Set `DAYBOOK_TZ` to an IANA timezone such as `Asia/Kolkata` to change the default `Asia/Hong_Kong`.
 
-## Roadmap
-- [ ] 8am phone message (ntfy/Telegram) from a scheduled job
-- [ ] Feed-break warning when an ICS import suddenly returns 0 events
-- [ ] Weekly review export, PWA today view
-- [ ] Semester of real use: missed/false alert log published here
+The dashboard lists open items every time. Its new alert count appears once per due task per day. Run `done` with an exact title, unique substring or task ID. If several titles match, Daybook lists the candidates and leaves the file unchanged.
+
+## Calendar sync
+
+```sh
+node src/cli.js import timetable.ics
+```
+
+Each import replaces the **entire imported calendar** in this file. Use a separate data file per feed. Manual tasks remain untouched. A stable event UID preserves completion through moves and renames. Deleted events disappear. An empty feed cannot clear a previous import unless you explicitly run `node src/cli.js import timetable.ics --allow-empty`.
+
+Supply a complete calendar of individual events with UID, SUMMARY and DTSTART. All-day, floating and TZID values retain the calendar date. UTC timestamps ending in Z are converted to your configured timezone at import. Recurrence rules and conflicting records for a UID are rejected. Export individual occurrences with distinct UIDs before importing.
+
+Data is written through a temporary file. Run one command at a time against a given file. The CLI has no background notification service.
 
 MIT
