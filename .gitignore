@@ -1,3 +1,9 @@
 daybook.json
 node_modules/
 daybook.json.*.tmp
+
+.venv/
+__pycache__/
+*.pyc
+.env
+.ruff_cache/

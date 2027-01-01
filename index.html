@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <link rel="icon" href="data:," /><title>Daybook • Study planner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f4ec;
+      color: #1b3e35;
+      font: 16px/1.5 system-ui;
+    }
+    main {
+      max-width: 1190px;
+      padding: 26px;
+      margin: auto;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #d0d6c8;
+    }
+    b {
+      font-weight: 650;
+    }
+    header b {
+      font: bold 26px Georgia;
+    }
+    small,
+    label {
+      font-size: 14px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font: clamp(32px, 4vw, 52px) Georgia;
+      margin: 25px 0 10px;
+      letter-spacing: -1.5px;
+    }
+    h2 {
+      font: 25px Georgia;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #53675e;
+      font-size: 15px;
+    }
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid #bfcbbe;
+      border-radius: 9px;
+      padding: 9px;
+      background: #fff;
+    }
+    button {
+      cursor: pointer;
+      background: #135e47;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button:hover {
+      background: #27795d;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    textarea {
+      display: block;
+      width: 100%;
+      height: 115px;
+      margin: 14px 0;
+      resize: vertical;
+    }
+    input {
+      max-width: 100%;
+      min-width: 0;
+      width: 100%;
+    }
+    #week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin: 20px 0 8px;
+    }
+    .day,
+    article {
+      background: #fffef9;
+      border: 1px solid #dbe0d4;
+      border-radius: 15px;
+      padding: 15px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .day {
+      min-height: 145px;
+      padding: 12px;
+    }
+    .day:first-child {
+      background: #e0efcc;
+      border-color: #adca97;
+    }
+    .day small {
+      display: block;
+      margin-bottom: 10px;
+    }
+    .session,
+    .due {
+      background: #deece7;
+      font-size: 13px;
+      border-radius: 6px;
+      padding: 5px 7px;
+      margin: 4px 0;
+    }
+    .due {
+      background: #ffe0b8;
+      color: #763600;
+    }
+    section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 24px;
+    }
+    article {
+      padding: 22px;
+    }
+    .line {
+      border-top: 1px solid #dce3da;
+      padding: 12px 0;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+    .line p {
+      margin: 5px 0;
+    }
+    #feedback,
+    #overflow {
+      color: #8a390e;
+    }
+    .tag {
+      background: #dcebc6;
+      padding: 5px 12px;
+      border-radius: 25px;
+      font-size: 13px;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details {
+      margin-top: 12px;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 155px auto;
+      align-items: end;
+      gap: 6px;
+    }
+    button.secondary {
+      color: #155343;
+      background: #e2f0df;
+    }
+    #status {
+      min-height: 1.6em;
+      margin-top: 8px;
+    }
+    @media (max-width: 850px) {
+      #week {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      section {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 520px) {
+      #week {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      main {
+        padding: 14px;
+      }
+      form {
+        grid-template-columns: 1fr;
+      }
+      .day {
+        min-height: 96px;
+      }
+    }
+    input[type="file"]::file-selector-button {
+      font: 14px system-ui;
+    }
+  </style>
+  <main>
+    <header>
+      <b>◩ &nbsp;Daybook</b><span class="tag">Local workspace</span
+      ><small id="zone"></small>
+    </header>
+    <div class="row">
+      <h1>Your next seven days</h1>
+      <label
+        >Daily study time &nbsp;<select id="minutes">
+          <option>25</option>
+          <option selected>50</option>
+          <option>75</option>
+          <option>100</option>
+        </select>
+        min</label
+      >
+    </div>
+    <p>Each green block is 25 minutes of study. Amber marks a deadline.</p>
+    <div id="week"></div>
+    <p id="overflow"></p>
+    <section>
+      <article>
+        <h2>From your course notices</h2>
+        <p>
+          Paste a notice or open a text file. Use one task per line with a
+          YYYY-MM-DD date.
+        </p>
+        <textarea
+          id="notice"
+          aria-label="Course notices"
+          placeholder="Robotics lab due 2027-01-04"
+        ></textarea>
+        <div class="row">
+          <button id="run">Find dates with Qwen</button
+          ><button class="secondary" id="example">Try sample</button
+          ><label
+            ><input
+              aria-label="Open text file"
+              id="file"
+              type="file"
+              accept=".txt,.md"
+              style="width: 118px; font-size: 0"
+          /></label>
+        </div>
+        <p role="status" id="status"></p>
+        <div id="review"></div>
+      </article>
+      <article>
+        <h2 id="count">Open deadlines</h2>
+        <p>
+          Review the original wording before saving. Saving the same notice
+          title updates its date.
+        </p>
+        <div id="tasks"></div>
+        <details>
+          <summary>Give feedback</summary>
+          <p>
+            What was unclear? Did the suggested dates match your notice? Please
+            omit personal details.
+          </p>
+          <textarea id="comments" aria-label="Feedback"></textarea
+          ><button id="download">Save feedback locally</button>
+        </details>
+      </article>
+    </section>
+  </main>
+  <script type="module" src="/ui.js"></script>
+</html>
